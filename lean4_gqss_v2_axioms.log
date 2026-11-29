@@ -1,0 +1,13 @@
+/tmp/moonshot3_lean/GQSSExactnessV2.lean:77:47: warning: Variable name `hT` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hT
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'GQSSExactnessV2.mod_mul_div_eq' depends on axioms: [propext, Quot.sound]
+'GQSSExactnessV2.phase1_carry_quotient' depends on axioms: [propext, Quot.sound]
+'GQSSExactnessV2.phase2_borrow_quotient' depends on axioms: [propext, Quot.sound]
+'GQSSExactnessV2.occupancy_bitmap_exactness' depends on axioms: [propext]
+'GQSSExactnessV2.quad_partition_complete' depends on axioms: [propext, Quot.sound]
+'GQSSExactnessV2.quad_partition_unique' depends on axioms: [propext, Quot.sound]
+4810063d1639e39c8e643a27aa4dcd22bcff75bf514140f8ca6f3285b448a1c3  /tmp/moonshot3_lean/GQSSExactnessV2.lean
