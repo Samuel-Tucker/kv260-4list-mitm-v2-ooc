@@ -1,4 +1,37 @@
-# KV260 `4-List MITM v2` — 12-Lane GQ-SS + 4-Way Bitmap Skip (Vivado 2025.2 Routed OOC + Lean 4.36.0)
+# KV260 `4-List MITM v2` — Live Silicon Verified (`v2.1-live-ina260`: `0.6144 J` K26 SOM vs `1.2819 J` RTX 5090 = `2.087×`)
+
+> **Update (`v2.1-live-ina260`, 2026-11-29):** The routed OOC engine below has now been wrapped in a full `128-bit MAXIGP2` Zynq UltraScale+ MPSoC AXI4-Lite bitstream (`live_silicon_v2_1/`), closed static timing at **`177.778 MHz` (`WNS = +0.178 ns`, `WHS = +0.010 ns`, `0` DRC errors)**, flashed **LIVE** onto an AMD Kria KV260 at **`166.661 MHz`**, and independently audited **`VERDICT: PASS WITH NOTES`** by `gpt-6.2-astra` (`live_silicon_v2_1/astra62_audit_r3_pass.md`).
+
+## Live Silicon Results (`live_silicon_v2_1/`, ALL `16,384` Residues, `B=14`, `ovf=0`)
+- **Preloaded Kernel Energy Headline (`n=31`, `3^31 = 617.7T` states, `key_lex = 460053058312883` EXACT):**
+  - **KV260 v2 Live (`12` lanes @ `166.661 MHz`):** `26,013,645` cycles (`156.087 ms` HW, deterministic across 4 runs), K26 SOM `5 V VCC_SOM` module-rail `INA260` (`ina260_u14`, `/sys/class/hwmon/hwmon2/power1_input`) = **`3.5667 W` idle -> `3.9361 W` steady-state mean across `120` live samples** (`3 × 40` samples during 3 consecutive `n=31` solves; peak `3.9600 W`) -> **`0.6144 J/solve`** (`0.6181 J` at peak `3.960 W`).
+  - **RTX 5090 Reference (`live_silicon_v2_1/ref_rtx5090_4list_power.json`, NVML GPU device power):** `1.2819 J/solve` CUDA kernel (`4.76 ms` @ `269.31 W`) -> **`2.087×` GPU-to-module energy ratio** on preloaded kernel boundaries (`2.074×` at KV260 peak power).
+  - **KV260 v1 Live Reference (`8` lanes @ `142.85 MHz`, same `INA260` rail):** `4.2356 J/solve` HW (`1,174.35 ms` @ `3.607 W`) -> **`6.894×` lower SOM-rail Joules** and **`7.52×` faster**.
+- **Full Live Verification Table (`seed=42`, `mod_bits=60`, `B=14`, `16,384` residues, `ovf=0`, `sol_count=1`):**
+
+| Instance | States (`3^n`) | Split | `key_lex` (Exact) | Cycles | HW Time | `INA260` Mean (`n`) | HW Energy (K26 SOM) | Load-Inclusive Est. (`HW+AXI`) |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| `n=28` | `2.29e13` | `7+7+7+7` | `15882269124038` | `5,911,179` | `35.468 ms` | `3.940 W` (`9`) | **`0.1397 J`** | `0.6041 J` |
+| `n=29` | `6.86e13` | `7+7+7+8` | `5679667386578` | `9,106,951` | `54.643 ms` | `3.942 W` (`14`) | **`0.2154 J`** | `0.7413 J` |
+| `n=30` | `2.06e14` | `7+8+7+8` | `51117006479209` | `12,914,545` | `77.490 ms` | `3.950 W` (`20`) | **`0.3061 J`** | `0.9036 J` |
+| **`n=31`** | **`6.18e14`** | **`7+8+8+8`** | **`460053058312883`** | **`26,013,645`** | **`156.087 ms`** | **`3.936 W` (`120`)** | **`0.6144 J`** | **`1.2852 J`** |
+
+- **Additional Live Silicon Checks:** `40/40` live brute-force parity (`32` at `n=8,10 B=4` + `8` at `n=10 mod_bits=60 B=14`, `0` overflows); AXI4-Lite audit rules verified live (`FIX1_DLY=1` in XSim, `FIX2 WR_BUSY_DROPS=4/4` live during `n=30`, `FIX3_MIRROR=0/6` live, `WSTRB=OK`); full-chip fabric = `20,268/117,120` LUTs (`17.31%`), `20,447/234,240` FFs (`8.73%`), `123/144` BRAM tile equivalents (`90 RAMB36E2 + 66 RAMB18E2`), `54/64` URAM288 (`84.38%`), `120/1,248` DSPs (`9.62%`).
+- **Explicit Measurement Boundaries (per `astra62_audit_r3_pass.md`):**
+  1. **Sensor rail:** KV260 `INA260` (AMD DS986/UG1089) measures the **5 V `VCC_SOM` rail** feeding the K26 SOM (PS ARM + PL FPGA + LPDDR4 + SOM PMIC); it does **not** measure 12 V carrier-board wall input (carrier DC-DC, Ethernet/USB, fan). RTX 5090 NVML measures **GPU PCIe device power** (excluding host CPU/RAM/motherboard/PSU).
+  2. **Load-inclusive estimate (`1.2852 J` vs RTX 5090 `1.6735 J` total):** Applies active SOM solve power (`3.9361 W`) to `wall_ms (156.085 ms) + Python /dev/mem AXI load_ms (170.44 ms) = 326.525 ms`. Load power was not separately sampled, and unoptimized Cortex-A53 Python table preparation (`prep_ms = 323.05 ms`, total `649.575 ms`) is excluded; end-to-end host-included energy is not claimed as a win.
+  3. **Bitstream Release Assets:** `kv260-4list-mitm-v2.bit.bin` (`b8df54edee4024df6fd610cb4ffaae31df1cc39415d30b144853e14638d7dd1a`) and `kv260-4list-mitm-v2.dtbo` (`cc8372eee22d21f7fbcfe91473f62eb793f5115c3b3bc84453af93f3ec8173e0`) are attached to GitHub Release `v2.1-live-ina260` and match `live_silicon_v2_1/BITSTREAM_SHA256.txt`.
+
+```bash
+python3 verify.py
+python3 live_silicon_v2_1/verify_live.py
+shasum -a 256 -c SHA256SUMS.txt
+shasum -a 256 -c live_silicon_v2_1/SHA256SUMS_LIVE_PUBLIC.txt
+```
+
+---
+
+## Original `v2.0` Routed OOC + Lean 4 Release Notes
 
 Self-contained MIT release candidate audited **`VERDICT: PASS`** by `gpt-6.2-astra` (`astra62_audit_final.md` — routed OOC engine, sampled RTL parity, and pure-kernel Lean 4 certificate **MEASURED**; full-solve time and board energy explicitly labelled **DERIVED**):
 - **RTL & Testbench:** `kv260_4list_mitm_v2.sv`, `kv260_4list_engine_v2.sv`, `tb_kv260_4list_v2_xsim.sv`, `gen_v2_xsim_vectors.py`

@@ -1,0 +1,54 @@
+{
+  "measured_at_utc": "2026-11-27T16:34:20Z",
+  "gpu": "NVIDIA GeForce RTX 5090 (sm_120a)",
+  "runs": [
+    {
+      "n": 31,
+      "reps": 600,
+      "wall_s": 3.271,
+      "samples": 66,
+      "steady_samples": 48,
+      "mean_steady_w": 269.31,
+      "peak_w": 308.74,
+      "kern_ms": 4.76,
+      "total_ms": 6.214,
+      "j_per_solve_kern": 1.2819,
+      "j_per_solve_total": 1.6735,
+      "l2_mib": 0.584,
+      "key_lex": 460053058312883,
+      "certified": true
+    },
+    {
+      "n": 34,
+      "reps": 80,
+      "wall_s": 4.099,
+      "samples": 82,
+      "steady_samples": 60,
+      "mean_steady_w": 313.45,
+      "peak_w": 338.93,
+      "kern_ms": 47.248,
+      "total_ms": 50.24,
+      "j_per_solve_kern": 14.8098,
+      "j_per_solve_total": 15.7476,
+      "l2_mib": 2.801,
+      "key_lex": 1835045516760439,
+      "certified": true
+    },
+    {
+      "n": 35,
+      "reps": 45,
+      "wall_s": 0.382,
+      "samples": 8,
+      "steady_samples": 6,
+      "mean_steady_w": 332.24,
+      "peak_w": 332.24,
+      "kern_ms": 92.388,
+      "total_ms": 96.538,
+      "j_per_solve_kern": 30.6954,
+      "j_per_solve_total": 32.0742,
+      "l2_mib": 3.001,
+      "key_lex": 16515409650843954,
+      "certified": true
+    }
+  ]
+}

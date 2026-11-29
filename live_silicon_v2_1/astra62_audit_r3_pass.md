@@ -1,0 +1,7 @@
+**VERDICT: PASS WITH NOTES**
+
+Round 2’s sole High finding is closed. Both files correctly identify the INA260 measurement as the K26 SOM’s **5 V `VCC_SOM` rail**. AMD documents the **12 V carrier input** separately. [AMD DS986](https://docs.amd.com/r/en-US/ds986-kv260-starter-kit/Power-and-Electrical) · [AMD UG1089](https://docs.amd.com/r/en-US/ug1089-kv260-starter-kit/Powering-the-Starter-Kit-and-Power-Budgets)
+
+- **Wording.** The case-insensitive scan found one literal `Whole-kit` occurrence in the summary, in the sentence “Whole-kit 12 V wall input energy is not measured here.” It explicitly excludes that measurement. Neither file contains `whole-board` or `conservative`, and the JSON contains none of the three terms. [Summary, line 12](live_silicon_v2_1/LIVE_VERIFICATION_SUMMARY.md:12)
+- **Energy.** For the preloaded `n=31` solve, the 120-sample SOM mean gives `3.9361 W × 0.156087 s = 0.6143740 J`. The RTX 5090 device mean gives `269.31 W × 0.00476 s = 1.2819156 J`. Dividing before rounding gives **2.086539×**, confirming the **2.087× GPU-to-module energy ratio**. [Live verification log](live_silicon_v2_1/live_kv260_v2_verify.log:18) · [RTX 5090 receipt](live_silicon_v2_1/ref_rtx5090_4list_power.json:11)
+- **Checksums.** `BITSTREAM_SHA256.txt` passed **3/3** and `SHA256SUMS_LIVE.txt` passed **26/26**. Both requested `shasum` commands exited `0`.
